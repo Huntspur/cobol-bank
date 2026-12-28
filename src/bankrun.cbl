@@ -7,6 +7,8 @@
                         organization is line sequential.
                     select reject-file assign to "test/rejects.dat"
                         organization is line sequential.
+                    select report-file assign to "test/reports.txt"
+                        organization is line sequential.
                 data division.
                 file section.
                 FD trans-file.
@@ -19,6 +21,8 @@
                     05 RJ-DATA pic x(18).
                     05 filler pic x.
                     05 RJ-CODE pic x(3).
+                FD report-file.
+                01 report-line pic x(60).
                 working-storage section.
                 01 WS-EOF   pic x value "N".
                 01 WS-COUNT pic 9(5) value 0.
@@ -30,6 +34,7 @@
                 main-para.
                     open input trans-file
                     open output reject-file
+                    open output report-file
                     perform until WS-EOF = "Y"
                         read trans-file
                             at end move "Y" to WS-EOF
@@ -58,8 +63,27 @@
                                 end-if
                         end-read
                     end-perform
+                    move spaces to report-line
+                    string "Records read: " WS-COUNT
+                        delimited by size into report-line
+                    write report-line
+                    move WS-DEP-TOTAL to WS-SHOW
+                    move spaces to report-line
+                    string "Total deposits :" WS-SHOW
+                        delimited by size into report-line
+                    write report-line
+                    move WS-WD-TOTAL TO WS-SHOW
+                    move spaces to report-line
+                    string "Total Withdrawals: " WS-SHOW
+                        delimited by size into report-line
+                    write report-line
+                    move spaces to report-line
+                    string "Total Rejects: " WS-REJ-TOTAL
+                        delimited by size into report-line
+                    write report-line
                     close trans-file
                     close reject-file
+                    close report-file
                     display WS-COUNT
                     move WS-DEP-TOTAL to WS-SHOW
                     display "Deposits: " WS-SHOW
