@@ -12,10 +12,7 @@
                 data division.
                 file section.
                 FD trans-file.
-                01 trans-record.
-                    05 TR-ACC pic x(8).
-                    05 TR-TYP pic x.
-                    05 TR-AMM pic 9(7)V99.
+                copy "copy/transrec.cpy".
                 FD reject-file.
                 01 reject-record.
                     05 RJ-DATA pic x(18).
