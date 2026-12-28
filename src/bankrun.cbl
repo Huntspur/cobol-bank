@@ -36,7 +36,14 @@
                             not at end 
                                 display trans-record
                                 add 1 to WS-COUNT
-                                evaluate TR-TYP
+                                if TR-AMM is not numeric
+                                    add 1 to WS-REJ-TOTAL
+                                    move spaces to reject-record
+                                    move trans-record to RJ-DATA
+                                    move "R02" to RJ-CODE
+                                    write reject-record
+                                else
+                                    evaluate TR-TYP
                                     when "D"
                                         add TR-AMM to WS-DEP-TOTAL
                                     when "W"
@@ -45,9 +52,10 @@
                                         add 1 to WS-REJ-TOTAL
                                         move spaces to reject-record
                                         move trans-record to RJ-DATA
-                                        move "RO1" to RJ-CODE
+                                        move "R01" to RJ-CODE
                                         write reject-record
                                 end-evaluate
+                                end-if
                         end-read
                     end-perform
                     close trans-file
