@@ -1,5 +1,12 @@
 READ ME IS FOR ME TO WRITE NOTES AS I GO ALONG
 
+What the proj does so far
+    bankrun.cbl reads transaction file, validates the inputs, then totals inputs and withdrawals while also 
+    presenting reasons for rejections
+
+    code R01 - invalid transaction type
+         R02 - amount is not a number
+
 ACC00001D000010000
 
 Example transaction first 8 chars is account num - COBOL picture x(8)
@@ -52,6 +59,14 @@ Cobol syntax ive covered so far:
         move A to B - copy A to B
         add A to B - add A value to B 
         display - print to screen
-        stopo run - end the program
+        stop run - end the program
+        open output - create a file for writing to 
+        write - add a record to a file
+        if...else..end-if - choose between actions 
+        is not numeric - true if field is not valid number
+        string...into - join pieces of text together
+        move spaces to - blank out a field
+        filler - an unamed gap in a record
+        copy - pull in code form copy book
 
 
