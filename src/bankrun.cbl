@@ -9,10 +9,15 @@
                         organization is line sequential.
                     select report-file assign to "test/reports.txt"
                         organization is line sequential.
+                    select master-file assign to "test/master.idx" 
+                        organization is indexed
+                        access mode is random
+                        record key is CU-ACC
+                        file status is WS-STATUS.
                 data division.
                 file section.
                 FD trans-file.
-                copy "copy/transrec.cpy".
+                copy "transrec.cpy".
                 FD reject-file.
                 01 reject-record.
                     05 RJ-DATA pic x(18).
@@ -20,6 +25,8 @@
                     05 RJ-CODE pic x(3).
                 FD report-file.
                 01 report-line pic x(60).
+                FD master-file.
+                copy "custrec.cpy".
                 working-storage section.
                 01 WS-EOF   pic x value "N".
                 01 WS-COUNT pic 9(5) value 0.
@@ -27,11 +34,13 @@
                 01 WS-WD-TOTAL pic 9(9)V99 value 0.
                 01 WS-REJ-TOTAL pic 9(5) value 0.
                 01 WS-SHOW pic Z(8)9.99.
+                01 WS-STATUS pic xx.
                 procedure division.
                 main-para.
                     open input trans-file
                     open output reject-file
                     open output report-file
+                    open i-o master-file
                     perform until WS-EOF = "Y"
                         read trans-file
                             at end move "Y" to WS-EOF
@@ -47,16 +56,43 @@
                                 else
                                     evaluate TR-TYP
                                     when "D"
-                                        add TR-AMM to WS-DEP-TOTAL
+                                        move TR-ACC to CU-ACC
+                                        read master-file
+                                        invalid key
+                                            add 1 to WS-REJ-TOTAL
+                                            move spaces to reject-record
+                                            move trans-record to RJ-DATA
+                                            move "R03" to RJ-CODE
+                                            write reject-record
+                                            end-write
+                                        not invalid key
+                                            add TR-AMM to WS-DEP-TOTAL
+                                            add TR-AMM to CU-BAL
+                                            rewrite cust-record
+                                        end-read
                                     when "W"
-                                        add TR-AMM to WS-WD-TOTAL
+                                        move TR-ACC to CU-ACC
+                                        read master-file
+                                        invalid key
+                                            add 1 to WS-REJ-TOTAL
+                                            move spaces to reject-record
+                                            move trans-record to RJ-DATA
+                                            move "R03" to RJ-CODE
+                                            write reject-record
+                                            end-write
+                                        not invalid key
+                                            add TR-AMM to WS-WD-TOTAL
+                                            subtract TR-AMM from CU-BAL
+                                            rewrite cust-record
+                                        end-read
                                     when other
                                         add 1 to WS-REJ-TOTAL
                                         move spaces to reject-record
                                         move trans-record to RJ-DATA
                                         move "R01" to RJ-CODE
                                         write reject-record
-                                end-evaluate
+                                        end-write
+                                    end-evaluate
                                 end-if
                         end-read
                     end-perform
@@ -81,6 +117,7 @@
                     close trans-file
                     close reject-file
                     close report-file
+                    close master-file
                     display WS-COUNT
                     move WS-DEP-TOTAL to WS-SHOW
                     display "Deposits: " WS-SHOW

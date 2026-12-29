@@ -1,4 +1,4 @@
-Records read: 00005
+Records read: 00006
 Total deposits :      100.00
 Total Withdrawals:        35.00
-Total Rejects: 00002
+Total Rejects: 00003
