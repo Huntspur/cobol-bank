@@ -81,9 +81,18 @@
                                             write reject-record
                                             end-write
                                         not invalid key
+                                            if TR-AMM > CU-BAL
+                                            add 1 to WS-REJ-TOTAL
+                                            move spaces to reject-record
+                                            move trans-record to RJ-DATA
+                                            move "R04" to RJ-CODE
+                                            write reject-record
+                                            end-write
+                                            else
                                             add TR-AMM to WS-WD-TOTAL
                                             subtract TR-AMM from CU-BAL
                                             rewrite cust-record
+                                            end-if
                                         end-read
                                     when other
                                         add 1 to WS-REJ-TOTAL
